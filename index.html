@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice Desk — Stopwatch, Chords &amp; Tracks</title>
+  <meta name="description" content="A Googlebook OS-inspired music practice Progressive Web App with a digital stopwatch, spoken random chord trainer, and local audio track player." />
+  <meta name="theme-color" content="#EFF3FA" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Practice Desk" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <!-- Clean geometric typography matching Googlebook OS (with offline system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css?v=13" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Chrome / Googlebook OS App Bar -->
+    <header class="app-bar" role="banner">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-icon" width="28" height="28" />
+        <h1 class="brand-title">Practice Desk</h1>
+      </div>
+
+      <div class="app-bar-actions">
+        <button
+          type="button"
+          id="installAppBtn"
+          class="tonal-chip-btn"
+          hidden
+          aria-label="Install Practice Desk as an app"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1ZM5 17a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V18a1 1 0 0 1 1-1Z"/></svg>
+          <span>Install</span>
+        </button>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="icon-btn"
+          aria-label="Switch to dark theme"
+          title="Toggle light/dark theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM11 1h2v3h-2V1Zm0 19h2v3h-2v-3ZM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93ZM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121Zm2.121-14.85 1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121ZM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121ZM23 11v2h-3v-2h3ZM4 11v2H1v-2h3Z"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Pane Workspace (1/3 Left | 2/3 Right) -->
+    <main class="workspace">
+      <!-- LEFT PANE (~1/3 width): Digital Stopwatch -->
+      <section class="pane pane-stopwatch" aria-labelledby="stopwatchHeading">
+        <div class="pane-header">
+          <h2 id="stopwatchHeading" class="pane-title">Session Timer</h2>
+          <span id="stopwatchStateLabel" class="state-label">Ready</span>
+        </div>
+
+        <div class="stopwatch-body">
+          <div class="stopwatch-display-wrap" id="stopwatchDisplayWrap" aria-live="off">
+            <div
+              id="stopwatchDisplay"
+              class="stopwatch-display"
+              role="timer"
+              aria-label="Elapsed time"
+            >
+              <span class="sw-group" id="swHoursGroup" hidden>
+                <span class="sw-digits" id="swHours">00</span>
+                <span class="sw-unit" aria-hidden="true">HRS</span>
+              </span>
+              <span class="sw-colon" id="swHoursColon" aria-hidden="true" hidden>:</span>
+              <span class="sw-group">
+                <span class="sw-digits" id="swMinutes">00</span>
+                <span class="sw-unit" aria-hidden="true">MIN</span>
+              </span>
+              <span class="sw-colon" aria-hidden="true">:</span>
+              <span class="sw-group">
+                <span class="sw-digits" id="swSeconds">00</span>
+                <span class="sw-unit" aria-hidden="true">SEC</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="stopwatch-controls">
+            <button
+              type="button"
+              id="stopwatchStartPauseBtn"
+              class="btn btn-primary btn-lg"
+              aria-pressed="false"
+            >
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5Zm7 0a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5Z"/></svg>
+              <span id="stopwatchStartPauseLabel">Start</span>
+            </button>
+
+            <button
+              type="button"
+              id="stopwatchResetBtn"
+              class="btn btn-tonal btn-lg"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 7.75 10h2.04A10 10 0 1 1 12 2c2.74 0 5.22 1.1 7.03 2.88L22 2v7h-7l2.6-2.6A7.95 7.95 0 0 0 12 4Z"/></svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Last 5 Days End-of-Day Stopwatch Readings -->
+        <div class="sw-history-card" aria-labelledby="swHistoryHeading">
+          <div class="sw-history-header">
+            <h3 id="swHistoryHeading" class="sw-history-title">Last 5 Days</h3>
+          </div>
+          <table class="sw-history-table" aria-label="End-of-day stopwatch readings for the last 5 days">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col" class="col-time">Time</th>
+              </tr>
+            </thead>
+            <tbody id="swHistoryBody"></tbody>
+          </table>
+          <p class="sw-history-empty" id="swHistoryEmpty" hidden>
+            Daily readings save automatically as you practice.
+          </p>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE (~2/3 width): Tabbed Chords & Tracks Workspace -->
+      <section class="pane pane-tools" aria-label="Practice tools">
+        <!-- Horizontal Tabs -->
+        <div class="tab-bar" role="tablist" aria-label="Practice modes">
+          <button
+            type="button"
+            id="tabChords"
+            class="tab-btn"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelChords"
+            tabindex="0"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
+            <span>Chords</span>
+          </button>
+
+          <button
+            type="button"
+            id="tabTracks"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelTracks"
+            tabindex="-1"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v2H4V6Zm0 5h12v2H4v-2Zm0 5h8v2H4v-2Zm14-5v6.28A2 2 0 1 0 19.5 19V13h3v-2H18Z"/></svg>
+            <span>Tracks</span>
+          </button>
+          <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+        </div>
+
+        <!-- TAB PANEL 1: CHORDS -->
+        <div
+          id="panelChords"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tabChords"
+        >
+          <div class="chords-layout">
+            <!-- Top Row: Live Chord Stage -->
+            <div class="chord-stage" id="chordStage">
+              <div class="chord-stage-meta">
+                <span class="chord-category-label" id="chordCategoryBadge">Power Chords</span>
+                <div class="chord-status-wrap">
+                  <span class="chord-status-text" id="chordStatusText">Paused</span>
+                  <div class="chord-progress-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <circle class="ring-track" cx="14" cy="14" r="11" />
+                      <circle class="ring-fill" id="chordRingFill" cx="14" cy="14" r="11" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chord-readout-wrap">
+                <div class="chord-readout" aria-live="polite">
+                  <div class="chord-symbol" id="chordDisplaySymbol">—</div>
+                  <div class="chord-spoken" id="chordDisplaySpoken">Press Start to begin voice callouts</div>
+                </div>
+              </div>
+
+              <div class="chord-history" id="chordHistory" aria-label="Recent chords"></div>
+
+              <div class="chord-stage-actions">
+                <button
+                  type="button"
+                  id="chordStartStopBtn"
+                  class="btn btn-primary btn-lg"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+                  <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+                  <span id="chordStartStopLabel">Start Callouts</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="chordNextBtn"
+                  class="btn btn-tonal btn-lg"
+                  title="Speak a random chord immediately"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+                  <span>Call Now</span>
+                </button>
+              </div>
+              <div class="chord-linear-progress" aria-hidden="true">
+                <div class="chord-linear-fill" id="chordLinearFill"></div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Chord Category List Box + Voice & Tempo Controls -->
+            <div class="chords-controls-grid">
+              <!-- Chord Type List Box -->
+              <div class="control-block">
+                <label id="chordTypeLabel" class="control-label">Chord Type</label>
+                <div
+                  id="chordTypeListbox"
+                  class="listbox"
+                  role="listbox"
+                  aria-labelledby="chordTypeLabel"
+                  tabindex="0"
+                >
+                  <div
+                    class="listbox-option"
+                    role="option"
+                    id="optPower"
+                    data-value="power"
+                    aria-selected="true"
+                  >
+                    <div class="listbox-option-main">
+                      <span class="listbox-option-title">Power Chords</span>
+                      <span class="listbox-option-sub" id="subPower">A, C, F, B♭, F♯…</span>
+                    </div>
+                    <svg class="listbox-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>
+                  </div>
+
+                  <div
+                    class="listbox-option"
+                    role="option"
+                    id="optBarre"
+                    data-value="barre"
+                    aria-selected="false"
+                  >
+                    <div class="listbox-option-main">
+                      <span class="listbox-option-title">Barre Chords</span>
+                      <span class="listbox-option-sub" id="subBarre">A major, G minor, F♯ minor…</span>
+                    </div>
+                    <svg class="listbox-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>
+                  </div>
+
+                  <div
+                    class="listbox-option"
+                    role="option"
+                    id="optSeventh"
+                    data-value="seventh"
+                    aria-selected="false"
+                  >
+                    <div class="listbox-option-main">
+                      <span class="listbox-option-title">Seventh Chords</span>
+                      <span class="listbox-option-sub" id="subSeventh">B maj7, C dom7, G m7♭5…</span>
+                    </div>
+                    <svg class="listbox-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>
+                  </div>
+                </div>
+
+                <label class="checkbox-card" for="excludeAccidentalsCheckbox">
+                  <input
+                    type="checkbox"
+                    id="excludeAccidentalsCheckbox"
+                    class="m3-checkbox-input"
+                  />
+                  <span class="m3-checkbox-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>
+                  </span>
+                  <span class="checkbox-card-text">
+                    <span class="checkbox-card-title">Exclude sharps &amp; flats</span>
+                    <span class="checkbox-card-sub">Natural notes only (A–G)</span>
+                  </span>
+                </label>
+              </div>
+
+              <!-- Sliders & Voice Picker -->
+              <div class="control-block">
+                <span class="control-label">Voice &amp; Tempo</span>
+                <div class="control-stack">
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <label for="chordTempoSlider" class="control-label">Tempo Interval</label>
+                    <span class="slider-value" id="chordTempoValue">Every 4 sec</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="chordTempoSlider"
+                    class="m3-slider"
+                    min="2"
+                    max="10"
+                    step="0.5"
+                    value="4"
+                    aria-label="Chord interval in seconds"
+                  />
+                  <div class="slider-scale" aria-hidden="true">
+                    <span>2s</span>
+                    <span>6s</span>
+                    <span>10s</span>
+                  </div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <label for="chordVolumeSlider" class="control-label">Voice Volume</label>
+                    <span class="slider-value" id="chordVolumeValue">85%</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="chordVolumeSlider"
+                    class="m3-slider"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.85"
+                    aria-label="Voice volume"
+                  />
+                </div>
+
+                <div class="voice-picker-row">
+                  <label for="chordVoiceSelect" class="control-label">Voice</label>
+                  <select id="chordVoiceSelect" class="m3-select" aria-label="Select spoken voice">
+                    <option value="">System Default English</option>
+                  </select>
+                  <button
+                    type="button"
+                    id="testVoiceBtn"
+                    class="icon-btn voice-test-btn"
+                    title="Preview selected voice (speaks A major)"
+                    aria-label="Preview selected voice"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+                  </button>
+                </div>
+
+                <p id="speechNotice" class="speech-notice" hidden></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: TRACKS -->
+        <div
+          id="panelTracks"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tabTracks"
+          hidden
+        >
+          <div class="tracks-layout">
+            <!-- Queued Playlist Box -->
+            <div class="playlist-section">
+              <div class="playlist-toolbar">
+                <div class="playlist-heading-group">
+                  <h2 class="section-heading">Queued Playlist</h2>
+                  <span class="playlist-count" id="playlistCount">0 tracks</span>
+                </div>
+
+                <div class="playlist-actions">
+                  <input
+                    type="file"
+                    id="trackFileInput"
+                    accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/wave"
+                    multiple
+                    hidden
+                  />
+                  <button type="button" id="addTracksBtn" class="btn btn-tonal btn-sm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+                    <span>Add Files</span>
+                  </button>
+                  <button type="button" id="clearPlaylistBtn" class="btn btn-ghost btn-sm" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm1 6h2v9h-2V9Zm4 0h2v9h-2V9ZM6 9h2v9H6V9Z"/></svg>
+                    <span>Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="playlistContainer"
+                class="playlist-box"
+                role="region"
+                aria-label="Queued audio playlist"
+              >
+                <div class="playlist-empty" id="playlistEmptyState">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6ZM4 19h4v2H4v-2Z"/></svg>
+                  <p class="empty-title">Your queue is empty</p>
+                  <p class="empty-hint">Add <strong>MP3</strong>, <strong>M4A</strong>, or <strong>WAV</strong> files using the button above or drag them here. Drag rows to reorder; right-click any track to remove it.</p>
+                </div>
+
+                <ul id="playlistList" class="playlist-list" role="list" hidden></ul>
+              </div>
+              <p class="playlist-footnote" id="playlistHint" hidden>Drag songs to reorder • Right-click a track to delete</p>
+            </div>
+
+            <!-- Embedded Audio Player Deck -->
+            <div class="player-deck" aria-label="Audio player controls">
+              <audio id="audioElement" preload="metadata"></audio>
+
+              <div class="now-playing-row">
+                <div class="now-playing-info">
+                  <div class="now-playing-title" id="nowPlayingTitle">No track selected</div>
+                  <div class="now-playing-meta" id="nowPlayingMeta">Select a track from your playlist to play</div>
+                </div>
+                <span class="format-pill" id="nowPlayingFormat" hidden>MP3</span>
+              </div>
+
+              <!-- Scrub Bar -->
+              <div class="scrub-group">
+                <input
+                  type="range"
+                  id="trackProgressSlider"
+                  class="m3-slider scrub-slider"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  disabled
+                  aria-label="Track playback position"
+                />
+                <div class="time-row">
+                  <span id="trackCurrentTime">0:00</span>
+                  <span id="trackTotalTime">0:00</span>
+                </div>
+              </div>
+
+              <!-- Transport Controls + Volume -->
+              <div class="player-controls-row">
+                <div class="repeat-group">
+                  <button
+                    type="button"
+                    id="trackRepeatBtn"
+                    class="repeat-toggle-btn"
+                    aria-pressed="true"
+                    aria-label="Repeat current track: On"
+                    title="Repeat current track (On)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7Zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4Zm-4-2V9h-1l-2 1v1h1.5v4H13Z"/></svg>
+                    <span>Repeat track</span>
+                  </button>
+                </div>
+
+                <div class="transport-group">
+                  <button
+                    type="button"
+                    id="skipBackBtn"
+                    class="icon-btn transport-skip"
+                    disabled
+                    aria-label="Skip back 10 seconds"
+                    title="Back 10 seconds"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8Z"/></svg>
+                    <span class="skip-badge">-10s</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="trackPlayPauseBtn"
+                    class="btn-play-fab"
+                    disabled
+                    aria-label="Play"
+                    aria-pressed="false"
+                  >
+                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5Zm7 0a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5Z"/></svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="skipForwardBtn"
+                    class="icon-btn transport-skip"
+                    disabled
+                    aria-label="Skip forward 10 seconds"
+                    title="Forward 10 seconds"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 8c2.65 0 5.05.99 6.9 2.6L22 7v9h-9l3.62-3.62c-1.39-1.16-3.16-1.88-5.12-1.88-3.54 0-6.55 2.31-7.6 5.5L1.53 15.22C2.92 11.03 6.85 8 11.5 8Z"/></svg>
+                    <span class="skip-badge">+10s</span>
+                  </button>
+                </div>
+
+                <div class="volume-group">
+                  <button
+                    type="button"
+                    id="trackMuteBtn"
+                    class="icon-btn"
+                    aria-label="Mute audio"
+                    aria-pressed="false"
+                  >
+                    <svg class="icon-vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+                    <svg class="icon-vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/></svg>
+                  </button>
+                  <input
+                    type="range"
+                    id="trackVolumeSlider"
+                    class="m3-slider volume-slider"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.9"
+                    aria-label="Audio track volume"
+                  />
+                  <span class="volume-value" id="trackVolumeValue">90%</span>
+                </div>
+              </div>
+              <p class="player-error" id="playerError" hidden role="alert"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Right-Click Context Menu for Playlist Items -->
+  <div id="trackContextMenu" class="context-menu" role="menu" hidden>
+    <button type="button" class="context-menu-item" role="menuitem" id="ctxPlayBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+      <span>Play track</span>
+    </button>
+    <div class="context-menu-divider" role="separator"></div>
+    <button type="button" class="context-menu-item context-menu-danger" role="menuitem" id="ctxDeleteBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm1 6h2v9h-2V9Zm4 0h2v9h-2V9ZM6 9h2v9H6V9Z"/></svg>
+      <span>Delete from playlist</span>
+    </button>
+  </div>
+
+  <script type="module" src="./js/app.js?v=13"></script>
+</body>
+</html>

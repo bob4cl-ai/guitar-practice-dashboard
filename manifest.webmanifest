@@ -1,0 +1,33 @@
+{
+  "name": "Practice Desk — Stopwatch, Chords & Tracks",
+  "short_name": "Practice Desk",
+  "description": "A Googlebook OS-inspired music practice studio featuring a session stopwatch, spoken random chord trainer, and local audio track player.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#EFF3FA",
+  "theme_color": "#EFF3FA",
+  "categories": ["music", "utilities", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
